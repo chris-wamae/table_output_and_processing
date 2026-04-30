@@ -7,6 +7,7 @@ async function main() {
     const text = await response.text();
     
     const rows = text.split('\n').map(row => row.split(','));
+
 //     const rows = [
 //   ['Index #', 'Value'],
 //   ['A1', '41'],
@@ -33,20 +34,23 @@ async function main() {
 
     //add the CSV file data to map
     rows.forEach((e,i) => {
-        if(!i==0)
+        if(i !== 0)
         {
-        tableData.set(e[0],+e[1])
+        tableData.set(e[0],e[1])
         }
     });
 
-    addDisplayValues();
+    displayAllValues();
+
+    displayProcessedValues();
 
 }
 
 main();
 
 //add all values to display table
-function addDisplayValues(){
+
+function displayAllValues(){
 
     const displayTable = document.querySelector("table.display_table");
 
@@ -72,3 +76,43 @@ function addDisplayValues(){
 }
 
 //perfom required calculations and add values to output table
+
+function displayProcessedValues(){
+
+    const outputTable = document.querySelector("table.output_table");
+
+    outputTable.append(processValues("+","Alpha",
+        parseInt(tableData.get("A5")),
+        parseInt(tableData.get("A20"))
+    ));
+
+    outputTable.append(processValues("/","Beta",
+        parseInt(tableData.get("A15")),
+        parseInt(tableData.get("A7"))
+    ));
+    outputTable.append(processValues("*","Charlie",
+        parseInt(tableData.get("A13")),
+        parseInt(tableData.get("A12"))
+    ));
+
+}
+
+function processValues(operation,name,value1,value2){
+
+    const header = document.createElement("td");
+    header.textContent = name;
+
+    const content = document.createElement("td");
+
+    operation == "+" ? content.textContent = (value1 + value2)
+    : operation == "/" ? content.textContent = (value1 / value2)
+    : operation == "*" ? content.textContent = (value1 * value2)
+    : console.log("Invalid operation");
+
+    const row = document.createElement("tr");
+    row.append(header);
+    row.append(content);
+
+    return row;
+
+}
